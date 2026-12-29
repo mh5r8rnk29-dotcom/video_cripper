@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 動画・データベース
+input_videos/
+output_clips/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+
+# 個人設定・認証情報
+.env
+.env.*
+!.env.example
+.cloudflared/
+*.pem
+*.key
