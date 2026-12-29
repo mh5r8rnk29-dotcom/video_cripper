@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ClipNote ｜ 動画切り抜き</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="top">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#6745ed"/><path d="M15 10h-3a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h3M25 10h3a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-3" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"/><path d="M17 14v12l9-6z" fill="white"/></svg>ClipNote</div>
+  <nav aria-label="表示切り替え">
+    <button id="browse" class="tab active" aria-pressed="true"><i data-icon="search"></i>フレーズ検索</button>
+    <button id="saved" class="tab" aria-pressed="false"><i data-icon="clips"></i>作成済みクリップ<span id="savedCount" class="badge">0</span></button>
+  </nav>
+  <div class="spacer"></div>
+  <span class="local"><span></span>ローカル</span>
+  <button class="primary" id="add"><i data-icon="upload"></i>動画を追加</button>
+</div></header>
+<main>
+  <section id="library" class="panel">
+    <div class="tools">
+      <div class="row searchRow">
+        <div class="search"><i data-icon="search"></i>
+          <input id="query" autocomplete="off" placeholder="フレーズを検索…" aria-label="フレーズを検索">
+          <kbd>/</kbd><button id="clear" title="検索語をクリア" hidden><i data-icon="close"></i></button>
+        </div>
+        <div class="views" role="group" aria-label="一覧の表示形式">
+          <button id="listView" title="リスト表示" aria-label="リスト表示" aria-pressed="true"><i data-icon="list"></i></button>
+          <button id="gridView" title="グリッド表示" aria-label="グリッド表示" aria-pressed="false"><i data-icon="grid"></i></button>
+        </div>
+      </div>
+      <div class="row heading">
+        <h1 id="heading">フレーズ一覧</h1><span id="count" class="count" aria-live="polite"></span>
+        <div class="spacer"></div>
+        <label class="filter"><i data-icon="filter"></i><span id="filterText">すべての動画</span><i data-icon="down"></i>
+          <select id="source" aria-label="動画を絞り込む"><option value="">すべての動画</option></select>
+        </label>
+      </div>
+    </div>
+    <div id="items" aria-label="フレーズ一覧"></div>
+    <div id="batch" class="row" hidden>
+      <label><input type="checkbox" id="all">全選択</label>
+      <button id="reset">選択解除</button><div class="spacer"></div>
+      <button class="primary" id="multi"></button>
+    </div>
+  </section>
+  <section class="panel" id="preview">
+    <div class="row previewHead">
+      <i data-icon="screen"></i><h2>プレビュー</h2>
+      <div class="spacer"></div>
+      <button class="square" id="prev" title="前のフレーズ"><i data-icon="prev"></i></button>
+      <button class="square" id="next" title="次のフレーズ"><i data-icon="next"></i></button>
+    </div>
+    <div id="blank" hidden><i data-icon="screen"></i><p>プレビューするフレーズがありません</p></div>
+    <div id="detail" hidden>
+      <div id="player">
+        <video id="video" preload="metadata" playsinline></video>
+        <img alt="" id="poster">
+        <button id="bigPlay" aria-label="再生"><i data-icon="play"></i></button>
+        <div id="mediaError" hidden>この動画はブラウザで再生できません。<br>クリップの作成後にMP4でご確認ください。</div>
+        <div class="controls row">
+          <button id="play" title="再生 / 一時停止"><i data-icon="play"></i></button>
+          <span id="playTime"></span><div class="spacer"></div>
+          <button id="sound" title="ミュート切り替え"><i data-icon="sound"></i></button>
+          <button id="expand" title="全画面"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <h3 id="phrase"></h3>
+      <div class="row filename"><i data-icon="movie"></i><span id="filename"></span></div>
+      <div class="row interval"><i data-icon="wave"></i>切り抜き範囲<div class="spacer"></div><span id="length"></span></div>
+      <div id="waveBox">
+        <svg viewBox="0 0 560 56" preserveAspectRatio="none" id="wave" aria-hidden="true"></svg>
+        <span id="needle"></span>
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="再生位置">
+      </div>
+      <div class="row times"><span id="start"></span><div class="spacer"></div><span id="padding"></span><div class="spacer"></div><span id="end"></span></div>
+      <button id="create" class="primary wide"><i data-icon="cut"></i>クリップを作成</button>
+      <a id="download" class="primary wide" hidden><i data-icon="download"></i>MP4をダウンロード</a>
+    </div>
+  </section>
+</main>
+<dialog id="dialog">
+  <div class="row"><h2>動画を追加</h2><div class="spacer"></div><button id="close" title="閉じる"><i data-icon="close"></i></button></div>
+  <p>選んだ動画をこのPCの input_videos にコピーし、未解析の動画を文字起こしします。</p>
+  <label class="drop"><i data-icon="upload"></i><strong id="fileLabel">動画ファイルを選択</strong><small>MP4・MOV・AVI・MKV・WebM</small>
+    <input type="file" multiple id="files" accept=".mp4,.mov,.avi,.mkv,.webm">
+  </label>
+  <button class="primary wide" id="upload" disabled>追加して解析</button>
+  <button class="wide secondary" id="analyze"><i data-icon="folder"></i>入力フォルダを解析</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
